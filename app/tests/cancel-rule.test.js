@@ -58,6 +58,7 @@ test('3. "Hủy các buổi còn lại" chỉ hủy những buổi chưa bắt �
   const lastWeek = formatLocalDate(addDays(now, -7));
 
   const createRes = await app.book({
+    roomId: 2,
     date: lastWeek,
     startTime: '00:00',
     endTime: '23:59',
