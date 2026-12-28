@@ -31,6 +31,15 @@ const send = (response, status, body) => {
   response.end(JSON.stringify(body));
 };
 
+const isFutureBooking = (booking, now = Date.now()) =>
+  new Date(`${booking.date}T${booking.startTime}:00`).getTime() > now;
+
+const cancelBookingsByIds = (ids) => {
+  if (ids.length === 0) return;
+  const placeholders = ids.map(() => '?').join(', ');
+  db.prepare(`UPDATE bookings SET status = 'cancelled' WHERE id IN (${placeholders})`).run(...ids);
+};
+
 const sendStatic = (response, filePath, headOnly) => {
   const ext = extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
@@ -197,28 +206,23 @@ createServer(async (request, response) => {
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
 
     const now = Date.now();
-    const isFutureStart = (booking) => new Date(`${booking.date}T${booking.startTime}:00`).getTime() > now;
-
     let cancelledIds = [];
     if (scope === 'following' && existing.seriesId) {
-      const candidates = db
+      cancelledIds = db
         .prepare("SELECT id, date, start_time AS startTime FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC")
-        .all(existing.seriesId, existing.date);
-      cancelledIds = candidates.filter(isFutureStart).map((row) => row.id);
-      if (cancelledIds.length > 0) {
-        const placeholders = cancelledIds.map(() => '?').join(', ');
-        db.prepare(`UPDATE bookings SET status = 'cancelled' WHERE id IN (${placeholders})`).run(...cancelledIds);
-      }
+        .all(existing.seriesId, existing.date)
+        .filter((row) => isFutureBooking(row, now))
+        .map((row) => row.id);
     } else {
-      if (!isFutureStart(existing)) {
+      if (!isFutureBooking(existing, now)) {
         return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu hoặc đã qua'});
       }
       if (existing.status === 'booked') {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
         cancelledIds = [bookingId];
       }
     }
 
+    cancelBookingsByIds(cancelledIds);
     return send(response, 200, {ok: true, id: bookingId, status: 'cancelled', cancelledIds});
   }
   if (url.pathname.startsWith('/api/')) {
