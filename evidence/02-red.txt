@@ -1,0 +1,37 @@
+# Evidence 02: RED Phase
+
+Commit: 3a33b8a33ac2655e9705ac35d2e82b48538218d2
+Message: test: add cancellation start-time criteria
+
+Command:
+  cd app; npm test
+
+Output:
+> test
+> node --test
+
+TAP version 13
+ok 1 - đặt được một lịch hợp lệ
+ok 2 - giờ kết thúc không sau giờ bắt đầu thì bị từ chối
+ok 3 - đặt chồng giờ cùng phòng bị từ chối
+ok 4 - hai lịch liền kề đều được nhận
+ok 5 - chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì
+ok 6 - đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày
+ok 7 - hủy lịch chỉ đổi trạng thái, không xóa dòng
+ok 8 - hủy lịch không tồn tại trả 404
+ok 9 - 1. hủy lịch trong tương lai thì được
+not ok 10 - 2a. hủy lịch đã qua thì bị từ chối (409), lịch vẫn Đã đặt
+  error: Expected values to be strictly equal: 200 !== 409
+not ok 11 - 2b. hủy lịch đã bắt đầu (đang diễn ra) thì bị từ chối (409), lịch vẫn Đã đặt
+  error: Expected values to be strictly equal: 200 !== 409
+not ok 12 - 3. "Hủy các buổi còn lại" chỉ hủy những buổi chưa bắt đầu
+  error: Expected values to be strictly deep-equal: actual [7, 8, 9] vs expected [9]
+1..12
+# tests 12
+# suites 0
+# pass 9
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 610.1936

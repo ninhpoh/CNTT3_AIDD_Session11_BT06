@@ -1,0 +1,47 @@
+commit df9e39128482149d1e8e148d972abb21da51b779
+Author: ninhpoh <260806tan@example.com>
+Date:   Mon Dec 28 14:42:14 2026 +0700
+
+    refactor: clean up cancellation logic
+
+ app/server/index.js | 26 +++++++++++++++-----------
+ 1 file changed, 15 insertions(+), 11 deletions(-)
+
+commit cdf0f42df4f4bfa77e4a0747449debdc3cbc98d6
+Author: ninhpoh <260806tan@example.com>
+Date:   Mon Dec 28 14:41:07 2026 +0700
+
+    feat: prevent cancelling started bookings
+
+ app/server/index.js           | 22 +++++++++++++---------
+ app/tests/cancel-rule.test.js |  1 +
+ 2 files changed, 14 insertions(+), 9 deletions(-)
+
+commit 3a33b8a33ac2655e9705ac35d2e82b48538218d2
+Author: ninhpoh <260806tan@example.com>
+Date:   Mon Dec 28 14:37:01 2026 +0700
+
+    test: add cancellation start-time criteria
+
+ app/.gitignore                   |    3 +
+ app/AGENTS.md                    |   14 +
+ app/docs/criteria.md             |    5 +
+ app/docs/specs/weekly-booking.md |  115 +++
+ app/index.html                   |   12 +
+ app/package-lock.json            | 1792 ++++++++++++++++++++++++++++++++++++++
+ app/package.json                 |   17 +
+ app/server/db.js                 |   31 +
+ app/server/index.js              |  232 +++++
+ app/src/App.jsx                  |   51 ++
+ app/src/BookingForm.jsx          |  243 ++++++
+ app/src/DateField.jsx            |   31 +
+ app/src/MyBookingsView.jsx       |  160 ++++
+ app/src/RoomsView.jsx            |   88 ++
+ app/src/date.js                  |   19 +
+ app/src/main.jsx                 |    5 +
+ app/src/styles.css               |  428 +++++++++
+ app/tests/booking-basics.test.js |   59 ++
+ app/tests/cancel-rule.test.js    |   83 ++
+ app/tests/support/app-server.js  |   67 ++
+ app/vite.config.js               |    4 +
+ 21 files changed, 3459 insertions(+)
